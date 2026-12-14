@@ -41,12 +41,13 @@
 ## 安装 / 启停
 
 ```powershell
-git clone https://github.com/fly8848/paseo-doubao-goal.git
-paseo plugin install ./paseo-doubao-goal
+paseo plugin install git:https://github.com/fly8848/paseo-doubao-goal.git
 paseo plugin reload doubao-goal
 paseo plugin disable doubao-goal
 paseo plugin enable doubao-goal
 ```
+
+本地开发时才用 `paseo plugin install ./paseo-doubao-goal`；日常安装直接走上面的 Git 地址，插件目录可以随便挪。
 
 改代码后 `paseo plugin reload doubao-goal`。如果 composer 里没看到 Goal 胶囊，重载 Paseo 窗口（Ctrl+R）或重启 app。
 
