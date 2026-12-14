@@ -4,7 +4,8 @@ import { goalSnapshotRpc, goalStartRpc, goalStatusRpc, goalStopRpc } from "../sh
 // The server bundle resolves @getpaseo/plugin types but not @getpaseo/client.
 // Keep the small surface this plugin uses so a Git install needs no client package.
 interface PaseoAgentRunResult {
-  status: "ok" | "permission" | "error" | "timeout" | string;
+  // Paseo reports "idle" when the turn finished without needing attention.
+  status: "idle" | "error" | "permission" | "timeout" | string;
   lastMessage?: string | null;
   error?: string | null;
 }

@@ -3,6 +3,14 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/fly8848/paseo-doubao-goal.git"
+  },
+  "engines": {
+    "node": ">=20.19.4"
+  },
   "files": [
     "paseo-plugin.json",
     "index.server.ts",
