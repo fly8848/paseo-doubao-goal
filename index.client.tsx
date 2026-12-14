@@ -15,6 +15,7 @@ import {
 } from "./shared/goal";
 
 const INTERVALS = [
+  { label: "1 分钟", value: 1 },
   { label: "5 分钟", value: 5 },
   { label: "10 分钟", value: 10 },
   { label: "30 分钟", value: 30 },
@@ -26,6 +27,7 @@ const MAX_RUNS = [
   { label: "12 次", value: 12 },
   { label: "24 次", value: 24 },
   { label: "50 次", value: 50 },
+  { label: "不限", value: 0 },
 ];
 
 type Snapshot = {
@@ -42,16 +44,20 @@ type Snapshot = {
 
 type Theme = PluginComposerPillPopoverProps["theme"];
 
+function runsLabel(snapshot: Snapshot): string {
+  return snapshot.maxRuns > 0 ? `${snapshot.runs}/${snapshot.maxRuns}` : `${snapshot.runs}（不限）`;
+}
+
 function formatSnapshot(snapshot: Snapshot | null): string {
   if (!snapshot) return "读取状态中…";
   if (snapshot.stopped) {
-    return `已停止${snapshot.stopReason ? `：${snapshot.stopReason}` : ""} · ${snapshot.runs}/${snapshot.maxRuns}`;
+    return `已停止${snapshot.stopReason ? `：${snapshot.stopReason}` : ""} · ${runsLabel(snapshot)}`;
   }
   if (!snapshot.active) return "未启动";
   const next = snapshot.nextRunAt
     ? ` · 下次约 ${Math.max(0, Math.ceil((snapshot.nextRunAt - Date.now()) / 60_000))} 分钟后`
     : "";
-  return `${snapshot.running ? "正在跑" : "运行中"} · 每 ${snapshot.intervalMinutes} 分钟 · ${snapshot.runs}/${snapshot.maxRuns}${next}`;
+  return `${snapshot.running ? "正在跑" : "运行中"} · 每 ${snapshot.intervalMinutes} 分钟 · ${runsLabel(snapshot)}${next}`;
 }
 
 function Chip({
@@ -103,8 +109,8 @@ function parseMaxRuns(token: string): number | null {
   const match = /^x(\d+)$/i.exec(token);
   if (!match) return null;
   const value = Number(match[1]);
-  if (!Number.isFinite(value) || value <= 0) return null;
-  return Math.max(1, Math.min(50, Math.round(value)));
+  if (!Number.isFinite(value) || value < 0) return null;
+  return Math.max(0, Math.min(50, Math.round(value)));
 }
 
 export default function contribute(client: PluginClientContext) {

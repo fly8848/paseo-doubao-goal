@@ -7,7 +7,7 @@ export const goalStartRpc = defineRpc({
     agentId: z.string(),
     goal: z.string(),
     intervalMinutes: z.number().int().min(1).max(120),
-    maxRuns: z.number().int().min(1).max(50),
+    maxRuns: z.number().int().min(0).max(50),
   }),
   output: z.object({
     ok: z.boolean(),

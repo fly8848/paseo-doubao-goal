@@ -33,8 +33,8 @@ No command to remember.
 ```
 
 - A bare goal uses the defaults: every 10 minutes, at most 12 runs.
-- `15m`: optional interval, `s` / `m` / `h`, 1–120 minutes. Values outside the range are clamped.
-- `x20`: optional maximum runs, 1–50. Values outside the range are clamped.
+- `15m`: optional interval, `s` / `m` / `h`, 1–120 minutes. The floor is one minute: a run is a full agent turn, so a shorter pause saves nothing. Values outside the range are clamped.
+- `x20`: optional maximum runs, 1–50; `x0` means no limit. Values outside the range are clamped.
 - `/goal status`: send a Paseo notification with current progress.
 - `/goal stop`: stop the loop for the current agent.
 

@@ -95,18 +95,22 @@ function stopLoop(loop: GoalLoop, reason: string): void {
   }
 }
 
+function runsText(loop: GoalLoop): string {
+  return loop.maxRuns > 0 ? `${loop.runs}/${loop.maxRuns} 次` : `${loop.runs} 次（不限）`;
+}
+
 function statusText(loop: GoalLoop): string {
   const goal = truncate(loop.goal, 100);
   if (loop.stopped) {
-    return `已停止（${loop.stopReason ?? "未知原因"}）。已跑 ${loop.runs}/${loop.maxRuns} 次。目标：${goal}`;
+    return `已停止（${loop.stopReason ?? "未知原因"}）。已跑 ${runsText(loop)}。目标：${goal}`;
   }
   if (loop.running) {
-    return `正在跑当前一轮。已跑 ${loop.runs}/${loop.maxRuns} 次。目标：${goal}`;
+    return `正在跑当前一轮。已跑 ${runsText(loop)}。目标：${goal}`;
   }
   const next = loop.nextRunAt
     ? `下次约 ${Math.max(0, Math.ceil((loop.nextRunAt - Date.now()) / 60_000))} 分钟后。`
     : "";
-  return `运行中：每 ${loop.intervalMinutes} 分钟，已跑 ${loop.runs}/${loop.maxRuns} 次。${next}目标：${goal}`;
+  return `运行中：每 ${loop.intervalMinutes} 分钟，已跑 ${runsText(loop)}。${next}目标：${goal}`;
 }
 
 async function tick(server: PluginServerContext, loop: GoalLoop): Promise<void> {
@@ -147,7 +151,7 @@ async function tick(server: PluginServerContext, loop: GoalLoop): Promise<void> 
       return;
     }
 
-    if (loop.runs >= loop.maxRuns) {
+    if (loop.maxRuns > 0 && loop.runs >= loop.maxRuns) {
       stopLoop(loop, `达到最大续跑次数 ${loop.maxRuns}`);
       await notify(server, loop.agentId, "Doubao Goal 已停止", statusText(loop));
       return;
@@ -200,7 +204,7 @@ export function registerGoal(server: PluginServerContext): void {
     if (previous) stopLoop(previous, "被新的 goal 替换");
 
     const intervalMinutes = clamp(input.intervalMinutes, 1, MAX_INTERVAL_MIN);
-    const maxRuns = clamp(input.maxRuns, 1, MAX_RUNS_LIMIT);
+    const maxRuns = clamp(input.maxRuns, 0, MAX_RUNS_LIMIT);
     const loop: GoalLoop = {
       agentId: input.agentId,
       paseo,
@@ -218,7 +222,7 @@ export function registerGoal(server: PluginServerContext): void {
     };
     loops.set(input.agentId, loop);
 
-    const message = `Goal 已启动：每 ${intervalMinutes} 分钟续跑，最多 ${maxRuns} 次。目标：${truncate(goal, 120)}`;
+    const message = `Goal 已启动：每 ${intervalMinutes} 分钟续跑，${maxRuns > 0 ? `最多 ${maxRuns} 次` : "不限次数"}。目标：${truncate(goal, 120)}`;
     await notify(server, input.agentId, "Doubao Goal 已启动", message);
     void tick(server, loop);
     return { ok: true, message };
@@ -237,7 +241,7 @@ export function registerGoal(server: PluginServerContext): void {
       return { ok: true, message };
     }
     stopLoop(loop, "手动停止");
-    const message = `Goal 已停止。已跑 ${loop.runs}/${loop.maxRuns} 次。`;
+    const message = `Goal 已停止。已跑 ${runsText(loop)}。`;
     await notify(server, input.agentId, "Doubao Goal 已停止", message);
     return { ok: true, message };
   });
