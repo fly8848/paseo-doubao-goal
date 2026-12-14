@@ -1,6 +1,24 @@
 import type { PluginServerContext } from "@getpaseo/plugin/server";
-import type { PaseoApi } from "@getpaseo/client";
 import { goalSnapshotRpc, goalStartRpc, goalStatusRpc, goalStopRpc } from "../shared/goal";
+
+// The server bundle resolves @getpaseo/plugin types but not @getpaseo/client.
+// Keep the small surface this plugin uses so a Git install needs no client package.
+interface PaseoAgentRunResult {
+  status: "ok" | "permission" | "error" | "timeout" | string;
+  lastMessage?: string | null;
+  error?: string | null;
+}
+
+interface PaseoAgentRef {
+  run(prompt: string, options?: { timeoutMs?: number }): Promise<PaseoAgentRunResult>;
+  refresh(): Promise<{ agent: { provider?: string | null } } | null | undefined>;
+}
+
+interface PaseoApi {
+  agents: {
+    ref(agentId: string): PaseoAgentRef;
+  };
+}
 
 const MAX_TURN_MS = 30 * 60 * 1000;
 const MAX_INTERVAL_MIN = 120;
@@ -99,7 +117,7 @@ async function tick(server: PluginServerContext, loop: GoalLoop): Promise<void> 
     const agent = loop.paseo.agents.ref(loop.agentId);
     const result = await agent.run(buildPrompt(loop), { timeoutMs: MAX_TURN_MS });
     loop.runs += 1;
-    loop.lastMessage = result.lastMessage;
+    loop.lastMessage = result.lastMessage ?? null;
 
     // The user may have stopped or replaced this loop while the turn was running.
     if (loop.stopped) return;
