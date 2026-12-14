@@ -14,7 +14,6 @@
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
-    "@getpaseo/client": "0.20.2",
     "@getpaseo/plugin": "0.20.2",
     "@types/node": "^22.10.0",
     "@types/react": "~19.2.0",
