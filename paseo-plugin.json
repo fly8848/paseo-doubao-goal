@@ -1,0 +1,9 @@
+{
+  "id": "doubao-goal",
+  "name": "Doubao Goal",
+  "description": "给豆包 agent 加 Goal 胶囊和 /goal 周期性续跑；只在插件启用时生效，随时可 disable",
+  "media": [],
+  "requirements": {
+    "paseo": ">=0.20.2"
+  }
+}
